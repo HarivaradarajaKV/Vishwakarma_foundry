@@ -25,11 +25,26 @@ export default function Contact() {
     setIsLoading(true);
     setError('');
 
+    // Map select value to a human-readable subject label
+    const subjectLabels: Record<string, string> = {
+      'product-inquiry': 'Product Inquiry',
+      'half-dala': 'Half Dala Machine Inquiry',
+      'bhoosi-tank': 'Bhoosi Tank Inquiry',
+      'balwan-tank': 'Balwan Tank Inquiry',
+      'balwan-half-dala': 'Balwan Half Dala Inquiry',
+      'bran-expert': 'Bran Expert Inquiry',
+      'technical-support': 'Technical Support',
+      'pricing': 'Pricing Inquiry',
+      'factory-visit': 'Factory Visit Request',
+      'general': 'General Inquiry',
+    };
+
+    const subjectLabel = subjectLabels[formData.subject] || formData.subject || 'General Inquiry';
+
     try {
-      // Map formData to new backend Inquiry schema
+      // Send data without explicit 'type' — the backend auto-derives it from the subject
       const payload = {
-        type: formData.subject === 'general' ? 'general' : 'product',
-        subject: formData.subject || 'General Inquiry',
+        subject: subjectLabel,
         message: formData.message,
         contactInfo: {
           name: formData.name,
@@ -54,7 +69,12 @@ export default function Contact() {
         setError(response.data.message || t.errorMessage);
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || t.networkError);
+      const apiErrors = err.response?.data?.errors;
+      if (apiErrors && apiErrors.length > 0) {
+        setError(apiErrors[0].msg);
+      } else {
+        setError(err.response?.data?.message || t.networkError);
+      }
     } finally {
       setIsLoading(false);
     }

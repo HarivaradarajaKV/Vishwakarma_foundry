@@ -10,13 +10,27 @@ const router = express.Router();
 // @route   POST /api/inquiries
 // @desc    Create new inquiry
 // @access  Public
+// Helper to map contact form subject values to valid inquiry type enums
+const mapSubjectToType = (subject) => {
+  if (!subject) return 'general';
+  const s = subject.toLowerCase();
+  if (s.includes('technical') || s.includes('support')) return 'technical';
+  if (s.includes('warranty')) return 'warranty';
+  if (s.includes('factory-visit') || s.includes('factory visit')) return 'factory-visit';
+  if (s.includes('complaint')) return 'complaint';
+  if (s.includes('feedback')) return 'feedback';
+  if (s.includes('general')) return 'general';
+  if (s.includes('quote') || s.includes('pricing')) return 'quote';
+  // product-inquiry, half-dala, bhoosi-tank, balwan-tank, etc.
+  return 'product';
+};
+
 router.post('/', [
-  body('type').isIn(['general', 'product', 'technical', 'warranty', 'complaint', 'feedback', 'factory-visit']).withMessage('Invalid inquiry type'),
   body('subject').trim().notEmpty().withMessage('Subject is required'),
   body('message').trim().notEmpty().withMessage('Message is required'),
   body('contactInfo.name').trim().notEmpty().withMessage('Name is required'),
   body('contactInfo.email').isEmail().normalizeEmail().withMessage('Please provide a valid email'),
-  body('contactInfo.phone').matches(/^[6-9]\d{9}$/).withMessage('Please provide a valid Indian phone number')
+  body('contactInfo.phone').trim().notEmpty().withMessage('Phone number is required')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -29,9 +43,14 @@ router.post('/', [
 
     const { type, subject, message, priority = 'medium', product, contactInfo, metadata } = req.body;
 
+    // Auto-derive type from subject if not explicitly provided
+    const resolvedType = type && ['general', 'product', 'technical', 'warranty', 'complaint', 'feedback', 'factory-visit', 'quote'].includes(type)
+      ? type
+      : mapSubjectToType(subject);
+
     // Create inquiry
     const inquiry = new Inquiry({
-      type,
+      type: resolvedType,
       subject,
       message,
       priority,

@@ -102,6 +102,57 @@ router.get('/featured', async (req, res) => {
   }
 });
 
+// @route   GET /api/products/admin/all
+// @desc    Get all products (any status) for admin management
+// @access  Private/Admin
+router.get('/admin/all', [auth, authorize('admin', 'manager')], async (req, res) => {
+  try {
+    const {
+      page = 1,
+      limit = 50,
+      status,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'desc'
+    } = req.query;
+
+    const query = {};
+    if (status && status !== 'all') query.status = status;
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const sortOptions = {};
+    sortOptions[sortBy] = sortOrder === 'desc' ? -1 : 1;
+
+    const products = await Product.find(query)
+      .sort(sortOptions)
+      .limit(limit * 1)
+      .skip((page - 1) * limit)
+      .select('-reviews');
+
+    const total = await Product.countDocuments(query);
+
+    res.json({
+      success: true,
+      count: products.length,
+      total,
+      pages: Math.ceil(total / limit),
+      currentPage: parseInt(page),
+      products
+    });
+  } catch (error) {
+    console.error('Admin get products error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching products'
+    });
+  }
+});
+
 // @route   GET /api/products/:slug
 // @desc    Get single product by slug
 // @access  Public

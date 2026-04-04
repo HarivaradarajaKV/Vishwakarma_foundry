@@ -8,7 +8,7 @@ const inquirySchema = new mongoose.Schema({
   type: {
     type: String,
     required: [true, 'Inquiry type is required'],
-    enum: ['general', 'product', 'technical', 'warranty', 'complaint', 'feedback', 'factory-visit']
+    enum: ['general', 'product', 'technical', 'warranty', 'complaint', 'feedback', 'factory-visit', 'quote']
   },
   subject: {
     type: String,

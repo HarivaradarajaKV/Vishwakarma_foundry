@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Heart, Share2, Wrench, Zap, Gauge, Star, CheckCircle, Users, Shield, Droplets, Wind } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import ProductReviews from './ProductReviews';
 
 export default function BalwanBhoosiDetail() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -248,14 +250,22 @@ export default function BalwanBhoosiDetail() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-6">
-              <button className="flex-1 bg-gradient-to-r from-amber-600 to-orange-700 text-white py-4 px-8 rounded-2xl hover:from-amber-700 hover:to-orange-800 transition-all duration-300 font-semibold shadow-premium hover:shadow-premium-lg hover:scale-[1.02]">
+              <Link 
+                to="/request-quote?product=Balwan%20Bhoosi%20Tank"
+                className="flex-1 bg-gradient-to-r from-amber-600 to-orange-700 text-white py-4 px-8 rounded-2xl hover:from-amber-700 hover:to-orange-800 transition-all duration-300 font-semibold shadow-premium hover:shadow-premium-lg hover:scale-[1.02] text-center"
+              >
                 Get Quote
-              </button>
+              </Link>
               <button className="flex-1 bg-white border-2 border-amber-600 text-amber-600 py-4 px-8 rounded-2xl hover:bg-amber-50 transition-all duration-300 font-semibold">
                 Download Brochure
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Reviews Section at bottom */}
+        <div className="mt-12">
+          <ProductReviews productName="Balwan Bhoosi Tank" />
         </div>
       </div>
     </div>

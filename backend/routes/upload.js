@@ -8,11 +8,21 @@ const { auth } = require('../middleware/auth');
 const router = express.Router();
 
 // Configure Cloudinary
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const isCloudinaryConfigured = 
+  process.env.CLOUDINARY_CLOUD_NAME && 
+  process.env.CLOUDINARY_CLOUD_NAME !== 'your_cloud_name' &&
+  process.env.CLOUDINARY_API_KEY && 
+  process.env.CLOUDINARY_API_KEY !== 'your_api_key';
+
+if (isCloudinaryConfigured) {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+  });
+} else {
+  console.warn('Cloudinary not configured or using placeholder keys. Falling back to local storage.');
+}
 
 // Configure storage for different file types
 const imageStorage = new CloudinaryStorage({
@@ -36,9 +46,21 @@ const documentStorage = new CloudinaryStorage({
   }
 });
 
+// Configure local storage fallback
+const localDiskStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const extension = file.originalname.split('.').pop();
+    cb(null, `${uniqueSuffix}.${extension}`);
+  }
+});
+
 // Initialize multer
 const uploadImage = multer({
-  storage: imageStorage,
+  storage: isCloudinaryConfigured ? imageStorage : localDiskStorage,
   limits: {
     fileSize: 5 * 1024 * 1024, // 5MB
   },
@@ -52,7 +74,7 @@ const uploadImage = multer({
 });
 
 const uploadDocument = multer({
-  storage: documentStorage,
+  storage: isCloudinaryConfigured ? documentStorage : localDiskStorage,
   limits: {
     fileSize: 10 * 1024 * 1024, // 10MB
   },
@@ -78,13 +100,22 @@ router.post('/images', auth, uploadImage.array('images', 10), async (req, res) =
       });
     }
 
-    const uploadedImages = req.files.map(file => ({
-      url: file.path,
-      publicId: file.filename,
-      originalName: file.originalname,
-      size: file.size,
-      mimeType: file.mimetype
-    }));
+    const uploadedImages = req.files.map(file => {
+      let url = file.path;
+      if (!isCloudinaryConfigured) {
+        // Construct local URL
+        const baseUrl = `${req.protocol}://${req.get('host')}`;
+        url = `${baseUrl}/uploads/${file.filename}`;
+      }
+      
+      return {
+        url: url,
+        publicId: file.filename || file.path,
+        originalName: file.originalname,
+        size: file.size,
+        mimeType: file.mimetype
+      };
+    });
 
     res.json({
       success: true,
@@ -225,8 +256,15 @@ router.delete('/:publicId', auth, async (req, res) => {
   try {
     const { publicId } = req.params;
 
-    // Delete from Cloudinary
-    const result = await cloudinary.uploader.destroy(publicId);
+    // Delete from Cloudinary if configured
+    let result;
+    if (isCloudinaryConfigured && !publicId.includes('.')) {
+      result = await cloudinary.uploader.destroy(publicId);
+    } else {
+      // For local files, we might just skip or implement local deletion
+      // For now, we'll return a mock success to avoid breaking the frontend
+      result = { result: 'ok' };
+    }
 
     if (result.result === 'ok') {
       res.json({

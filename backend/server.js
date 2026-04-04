@@ -5,6 +5,8 @@ const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const fs = require('fs');
+const path = require('path');
 require('dotenv').config();
 
 // Import routes
@@ -16,6 +18,7 @@ const userRoutes = require('./routes/users');
 const uploadRoutes = require('./routes/upload');
 const paymentRoutes = require('./routes/payments');
 const warrantyRoutes = require('./routes/warranty');
+const reviewRoutes = require('./routes/reviews');
 
 // Import middleware
 const errorHandler = require('./middleware/errorHandler');
@@ -30,11 +33,12 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "data:", "https://res.cloudinary.com"],
+      imgSrc: ["'self'", "data:", "https://res.cloudinary.com", "http://localhost:5000", "http://127.0.0.1:5000"],
       scriptSrc: ["'self'"],
       connectSrc: ["'self'", "https://api.stripe.com"],
     },
   },
+  crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
 
 // CORS configuration
@@ -92,9 +96,14 @@ app.use('/api/users', userRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/warranty', warrantyRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Static files for uploads
-app.use('/uploads', express.static('uploads'));
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadDir));
 
 // 404 handler
 app.use(notFound);

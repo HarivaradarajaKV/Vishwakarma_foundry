@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import axios from 'axios';
 
 const API_URL = 'http://localhost:5000/api';
@@ -25,6 +25,14 @@ interface RegisterData {
   email: string;
   password: string;
   phone: string;
+  company?: string;
+  businessType?: 'individual' | 'farmer' | 'dealer' | 'manufacturer' | 'other';
+  address?: {
+    street?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);

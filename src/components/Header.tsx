@@ -265,19 +265,23 @@ export default function Header() {
   }, [isLocationMenuOpen]);
 
 
-  const products = [
-    { name: 'Half Dala Machine', id: 'half-dala-machine' },
-    { name: 'Bhoosi Tank Model', id: 'bhoosi-tank-model' },
-    { name: 'Balwan Tank Model', id: 'balwan-tank-model' },
-    { name: 'Balwan Half Dala', id: 'balwan-half-dala' },
-    { name: 'Bran Expert', id: 'bran-expert' },
-    { name: 'Custom Manufacturing', id: 'custom-manufacturing' },
-    { name: 'Spare Parts', id: 'spare-parts' },
-    { name: 'Technical Support', id: 'technical-support' }
-  ];
+  const [products, setProducts] = useState<any[]>([]);
+  
+  useEffect(() => {
+    const fetchProductsForSearch = async () => {
+      try {
+        const res = await axios.get('http://localhost:5000/api/products');
+        if (res.data.success) setProducts(res.data.products);
+      } catch (err) {
+        console.error('Failed to fetch products for search', err);
+      }
+    };
+    fetchProductsForSearch();
+  }, []);
 
   const handleSearch = (query: string) => {
     const searchTerm = query.toLowerCase().trim();
+    if (!searchTerm) return;
     
     // Find matching product
     const matchedProduct = products.find(product => 
@@ -285,19 +289,16 @@ export default function Header() {
     );
     
     if (matchedProduct) {
-      // Redirect to products section with specific product
+      // Redirect to specific product page
+      navigate(`/product/${matchedProduct.slug}`);
+    } else {
+      // If no exact match, go to products section on homepage
       const productsSection = document.getElementById('products');
       if (productsSection) {
         productsSection.scrollIntoView({ behavior: 'smooth' });
-        // You could also highlight the specific product here
-        console.log(`Navigating to product: ${matchedProduct.name}`);
-      }
-    } else if (searchTerm) {
-      // If no exact match, still go to products section
-      const productsSection = document.getElementById('products');
-      if (productsSection) {
-        productsSection.scrollIntoView({ behavior: 'smooth' });
-        console.log(`No exact match for "${query}", navigating to products section`);
+      } else {
+        navigate('/');
+        // Wait for navigation then scroll if possible, or just stay at top
       }
     }
   };
@@ -368,11 +369,11 @@ export default function Header() {
       columns: [
         {
           title: 'Agricultural Machinery',
-          items: ['Half Dala Machine', 'Bhoosi Tank Model', 'Balwan Tank Model', 'Balwan Half Dala', 'Bran Expert'],
+          items: products.slice(0, 8).map(p => p.name),
         },
         {
-          title: 'By Size',
-          items: ['6 Inch Models', '8 Inch Models'],
+          title: 'Highlights',
+          items: ['Precision Engineering', 'Heavy Iron Machinery', 'Farmer-First Design'],
         },
       ],
     },
@@ -639,6 +640,9 @@ export default function Header() {
                     if (result.success) {
                       if (loginType === 'admin' && result.role !== 'admin') {
                         setAuthError('This account does not have admin privileges.');
+                        logout();
+                      } else if (loginType === 'user' && result.role === 'admin') {
+                        setAuthError('Admin accounts must use Admin Login.');
                         logout();
                       } else {
                         setAuthSuccess('Login successful! Redirecting...');

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Heart, Share2, Wrench, Zap, Gauge, Star, CheckCircle, Users, Clock, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import ProductReviews from './ProductReviews';
 
 export default function HalfDalaDetail() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -233,14 +235,22 @@ export default function HalfDalaDetail() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-6">
-              <button className="flex-1 bg-gradient-to-r from-primary-600 to-secondary-600 text-white py-4 px-8 rounded-2xl hover:from-primary-700 hover:to-secondary-700 transition-all duration-300 font-semibold shadow-premium hover:shadow-premium-lg hover:scale-[1.02]">
+              <Link 
+                to="/request-quote?product=Half%20Dala%20Machine"
+                className="flex-1 bg-gradient-to-r from-primary-600 to-secondary-600 text-white py-4 px-8 rounded-2xl hover:from-primary-700 hover:to-secondary-700 transition-all duration-300 font-semibold shadow-premium hover:shadow-premium-lg hover:scale-[1.02] text-center"
+              >
                 Get Quote
-              </button>
+              </Link>
               <button className="flex-1 bg-white border-2 border-primary-600 text-primary-600 py-4 px-8 rounded-2xl hover:bg-primary-50 transition-all duration-300 font-semibold">
                 Download Brochure
               </button>
             </div>
           </div>
+        </div>
+        
+        {/* Reviews Section at bottom */}
+        <div className="mt-12">
+          <ProductReviews productName="Half Dala Machine" />
         </div>
       </div>
     </div>

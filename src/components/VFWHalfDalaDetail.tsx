@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Share2, Wrench, Zap, Gauge, Factory, Shield, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ProductReviews from './ProductReviews';
 
 export default function VFWHalfDalaDetail() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -223,14 +224,22 @@ export default function VFWHalfDalaDetail() {
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
-                <button className="flex-1 bg-gradient-to-r from-amber-600 to-orange-600 text-white py-4 px-8 rounded-xl hover:from-amber-700 hover:to-orange-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02]">
+                <Link 
+                  to="/request-quote?product=VFW%20Half%20Dala%20Machine"
+                  className="flex-1 bg-gradient-to-r from-amber-600 to-orange-600 text-white py-4 px-8 rounded-xl hover:from-amber-700 hover:to-orange-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02] text-center"
+                >
                   Request Quote
-                </button>
+                </Link>
                 <button className="flex-1 bg-white text-amber-600 border-2 border-amber-600 py-4 px-8 rounded-xl hover:bg-amber-50 transition-all duration-300 font-semibold">
                   Download Brochure
                 </button>
               </div>
             </div>
+          </div>
+          
+          {/* Reviews Section at bottom */}
+          <div className="mt-16">
+            <ProductReviews productName="VFW Half Dala Machine" />
           </div>
         </main>
       </div>

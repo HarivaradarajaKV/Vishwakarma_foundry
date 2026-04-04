@@ -1,5 +1,8 @@
 const express = require('express');
+const User = require('../models/User');
+const Order = require('../models/Order');
 const { auth, authorize } = require('../middleware/auth');
+
 
 const router = express.Router();
 
@@ -311,9 +314,6 @@ router.get('/stats', [
   authorize('admin')
 ], async (req, res) => {
   try {
-    const User = require('../models/User');
-    const Order = require('../models/Order');
-    const Inquiry = require('../models/Inquiry');
 
     // Get user statistics
     const totalUsers = await User.countDocuments();

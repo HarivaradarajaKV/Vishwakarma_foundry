@@ -147,6 +147,10 @@ export default function Footer() {
                 <Link to="/warranty-policy" className="text-gray-300 hover:text-amber-300 transition-colors duration-300 font-medium">
                   {t.warrantyPolicy}
                 </Link>
+                <span className="text-gray-600">|</span>
+                <Link to="/feedback" className="text-gray-300 hover:text-amber-300 transition-colors duration-300 font-medium">
+                  Leave Feedback
+                </Link>
               </div>
             </div>
 

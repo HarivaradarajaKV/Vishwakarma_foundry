@@ -19,7 +19,7 @@ const productSchema = new mongoose.Schema({
   },
   shortDescription: {
     type: String,
-    maxlength: [500, 'Short description cannot exceed 500 characters']
+    maxlength: [1000, 'Short description cannot exceed 1000 characters']
   },
   category: {
     type: String,
